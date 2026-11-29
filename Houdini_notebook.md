@@ -979,6 +979,13 @@ k帧
 
 
 `foreach`系列节点
+- 类型
+  - `For-Each Number`：按次数循环，不拆分几何体，重复执行指定次数（次数由 **end节点** 的 `Iterations`/`Max Iterations` 控制），可在循环内通过 `iteration`、`value` 等元数据区分当前是第几次
+  - `For-Each Point`：逐点迭代，每次迭代只取输入几何体中的一个点
+  - `For-Each Primitive`：逐图元迭代，每次迭代只取输入几何体中的一个图元（面），最常用
+  - `For-Each Connected Piece`：逐连通块迭代，先按连通性把几何体划分为若干相互独立的块（piece），每次迭代处理一个块，例如一堆互不相连的碎片各自单独处理
+  - `For-Each Named Primitive`：按图元的 `name` 属性分组迭代，`name` 相同的图元为一个块，每次迭代处理一个名字对应的全部图元
+  - 后四类（`Point`、`Primitive`、`Connected Piece`、`Named Primitive`）的 **begin节点** 都使用 `Extract Piece or Point` 方法，拆分单位由 **end节点** 的 `Piece Attribute`（分区属性名，默认 `piece`）与 `Piece Elements`（点或图元）决定；没有分区属性时，则逐点或逐图元迭代
 - 对每个元素单独进行计算，最后合并输出
 - **begin节点** 的 `Method`：决定每次迭代的输入来源
   - `Fetch Input`：直接将输入几何体的拷贝作为每次迭代的输入，各次迭代相互独立，等同于绕过 begin 节点直接连线，语义上更清晰

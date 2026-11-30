@@ -988,15 +988,27 @@ k帧
   - `For-Each Named Primitive`：按图元的 `name` 属性分组迭代，`name` 相同的图元为一个块，每次迭代处理一个名字对应的全部图元
   - 后四类（`Point`、`Primitive`、`Connected Piece`、`Named Primitive`）的 **begin节点** 都使用 `Extract Piece or Point` 方法，拆分单位由 **end节点** 的 `Piece Attribute`（分区属性名，默认 `piece`）与 `Piece Elements`（点或图元）决定；没有分区属性时，则逐点或逐图元迭代
 - 对每个元素单独进行计算，最后合并输出
-- **begin节点** 的 `Method`：决定每次迭代的输入来源
-  - `Fetch Input`：直接将输入几何体的拷贝作为每次迭代的输入，各次迭代相互独立，等同于绕过 begin 节点直接连线，语义上更清晰
-  - `Fetch Feedback`：第一次迭代使用节点的输入几何体，后续每次迭代使用上一次迭代的输出结果，形成反馈回路，可将同一组节点反复作用于几何体；与 **end节点** 的 `Feedback Each Iteration` 配合使用
-  - `Extract Piece or Point`：每次迭代只输出输入中的一个 piece（由 `piece`/`name` 等分区属性定义，属性名在 **end节点** 的 `Piece Attribute` 中设置）；若无分区属性则逐点或逐面迭代；与 **end节点** 的 `Merge Each Iteration` 配合使用
-  - `Fetch Metadata`：输出一个仅含 `detail` 属性（记录当前循环信息如 `iteration`、`numiterations` 等）的空几何体，用于在另一个外层循环内部通过 `detail()` 读取循环状态
-- **end节点** 的 `Gather Method`：决定每次迭代结果的收集方式
-  - `Merge Each Iteration`：记录每次迭代的输出，循环结束后将所有迭代结果合并（Merge）为一个整体；适用于逐件处理（每次迭代只修改一个 piece）后将所有 piece 拼回的场景；与 **begin节点** 的 `Extract Piece or Point` 模式配合使用
-  - `Feedback Each Iteration`：每次迭代的输出作为下一次迭代的输入，循环结束后只输出最后一次迭代的结果；适用于需要逐步累积或反复修改同一几何体的场景；与 **begin节点** 的 `Fetch Feedback` 模式配合使用
-- 监视节点metadata
+- **begin节点** 
+  - `Method`：决定每次迭代的输入来源
+    - `Fetch Input`：直接将输入几何体的拷贝作为每次迭代的输入，各次迭代相互独立，等同于绕过 begin 节点直接连线，语义上更清晰
+    - `Fetch Feedback`：第一次迭代使用节点的输入几何体，后续每次迭代使用上一次迭代的输出结果，形成反馈回路，可将同一组节点反复作用于几何体；与 **end节点** 的 `Feedback Each Iteration` 配合使用
+    - `Extract Piece or Point`：每次迭代只输出输入中的一个 piece（由 `piece`/`name` 等分区属性定义，属性名在 **end节点** 的 `Piece Attribute` 中设置）；若无分区属性则逐点或逐面迭代；与 **end节点** 的 `Merge Each Iteration` 配合使用
+    - `Fetch Metadata`：输出一个仅含 `detail` 属性（记录当前循环信息如 `iteration`、`numiterations` 等）的空几何体，用于在另一个外层循环内部通过 `detail()` 读取循环状态
+- **end节点** 
+  - `Iteration Method`：决定对输入几何体如何迭代，同时决定 **end节点** 进入哪种模式（分片模式显示 `Piece Elements`、`Piece Attribute` 等参数；重复模式显示 `Iterations`、`Start Value`、`Increment` 等参数）
+    - `Auto Detect from Inputs`：自动检测。若节点存在第二输入端，或 `Piece Block Path` 指向的 **begin节点** 为 `Extract Piece or Point` 方法，则使用 `By Pieces or Points`；否则使用 `By Count`
+      - 第二输入端：即 **end节点** 的 Input 2，官方名称为 `Geometry Pieces to Loop Over`（要循环遍历的几何体块来源），可选，不接也可以
+        - 第一输入端：接循环体，即 begin 与 end 之间需要重复执行的节点链，每次迭代都会重新计算
+        - 第二输入端：接一份几何体，**end节点** 从中获取 piece 作为迭代单位，迭代次数由 piece 数量决定
+      - 第二输入端与 `Piece Block Path` 参数作用相同，二选一：`Piece Block Path` 指定一个方法为 `Extract Piece or Point` 的 **begin节点**，从它那里获取 piece
+      - 两者同时存在时的优先级：第二输入端优先
+      - 使用 `For-Each` 系列预设节点时通常已自动连好；手动用 **block_begin / block_end** 搭建循环时才需要自己处理
+    - `By Pieces or Points`：按块或点迭代，输入几何体中每个 piece（或点/图元）迭代一次，无需设置迭代次数；若没有输入几何体会报错
+    - `By Count`：按次数迭代，迭代次数由 `Iterations` 参数决定
+  - `Gather Method`：决定每次迭代结果的收集方式
+    - `Merge Each Iteration`：记录每次迭代的输出，循环结束后将所有迭代结果合并（Merge）为一个整体；适用于逐件处理（每次迭代只修改一个 piece）后将所有 piece 拼回的场景；与 **begin节点** 的 `Extract Piece or Point` 模式配合使用
+    - `Feedback Each Iteration`：每次迭代的输出作为下一次迭代的输入，循环结束后只输出最后一次迭代的结果；适用于需要逐步累积或反复修改同一几何体的场景；与 **begin节点** 的 `Fetch Feedback` 模式配合使用
+- 监视节点**metadata**
   - `detail`层级属性（可通过 `detail(0, "iteration", 0)` 等方式在循环内读取）
     - `iteration`：int 型，当前迭代的序号，从 0 开始
     - `numiterations`：int 型，总迭代次数

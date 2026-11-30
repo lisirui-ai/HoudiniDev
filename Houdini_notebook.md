@@ -996,7 +996,7 @@ k帧
     - `Fetch Metadata`：输出一个仅含 `detail` 属性（记录当前循环信息如 `iteration`、`numiterations` 等）的空几何体，用于在另一个外层循环内部通过 `detail()` 读取循环状态
 - **end节点** 
   - `Iteration Method`：决定对输入几何体如何迭代，同时决定 **end节点** 进入哪种模式（分片模式显示 `Piece Elements`、`Piece Attribute` 等参数；重复模式显示 `Iterations`、`Start Value`、`Increment` 等参数）
-    - `Auto Detect from Inputs`：自动检测。若节点存在第二输入端，或 `Piece Block Path` 指向的 **begin节点** 为 `Extract Piece or Point` 方法，则使用 `By Pieces or Points`；否则使用 `By Count`
+    - `Auto Detect from Inputs`：自动检测；若节点存在第二输入端，或 `Piece Block Path` 指向的 **begin节点** 为 `Extract Piece or Point` 方法，则使用 `By Pieces or Points`；否则使用 `By Count`
       - 第二输入端：即 **end节点** 的 Input 2，官方名称为 `Geometry Pieces to Loop Over`（要循环遍历的几何体块来源），可选，不接也可以
         - 第一输入端：接循环体，即 begin 与 end 之间需要重复执行的节点链，每次迭代都会重新计算
         - 第二输入端：接一份几何体，**end节点** 从中获取 piece 作为迭代单位，迭代次数由 piece 数量决定

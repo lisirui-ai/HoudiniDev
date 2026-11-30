@@ -6221,7 +6221,9 @@ importpoint/primitive/vertex/**detailattribute节点**
   - 体积类、透明材质
     - `sampling`中的`stochastic samples`越高，渲染质量越高
       - 一般设置为8，16
-    - `sampling`中的`volume step rate`越低，渲染质量越高
+    - `sampling`中的`volume step rate`越高，渲染质量越高（光线穿过体素时步长越小，采样越密），但渲染越慢；越低则渲染越快，但体积细节精度下降
+      - 默认值为0.25，表示光线每穿过4个体素采样1次；为1表示每个体素采样1次
+      - 同页的`volume shadow step rate`规律相同，控制体积阴影的步进
 - 输出图片带有的通道
   - 在`extra image planes`中勾选`shading` `depth`、`shading` `position`、`shading normal`
     - `shading depth`是相机坐标下的`@P.z`

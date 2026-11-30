@@ -6255,13 +6255,19 @@ importpoint/primitive/vertex/**detailattribute节点**
       - 模型的速度过快时，需要调低相机的快门时间来避免失真
     - 设置为`velocityblur`时，影响运动模糊的只有速度属性和相机的快门时间
     - 设置为`accelerationblur`时，影响运动模糊的只有加速度属性和相机的快门时间
-  - `shutteroffset`控制运动模糊
-    - 为0代表对象沿着当前帧的速度方向产生运动模糊
-    - 为1代表基于当前帧和下一帧的位置产生运动模糊
-    - 为-1代表基于上一帧和当前帧的位置产生运动模糊
+  - `shutteroffset`控制运动模糊发生的时间区间（相对当前帧的偏移），适用于各种运动模糊类型；模糊的大小由相机的`shuttertime`快门时间决定
+    - 为0代表模糊区间以当前帧为中心（从上一帧与当前帧的中点，到当前帧与下一帧的中点）
+    - 为1代表从当前帧的位置模糊到下一帧的位置
+    - 为-1代表从上一帧的位置模糊到当前帧的位置
+    - 支持小数及超出±1的值，用于让模糊偏移得更少或更多
   - 相机的`shuttertime`快门时间
-  - `geotimesamples`控制`op`:/下的**geometry节点**下的`sop`对象的运动模糊的采样次数
-  - `xformtimesamples`控制`op`:/下的**geometry节点**的运动模糊的采样次数
+  - `geotimesamples`控制`op`:/下的**geometry节点**的形变模糊（Deformation blur）的采样次数
+    - 默认为1，即没有形变模糊；几何体在一帧内快速形变时需调到2以上
+    - 每增加一次采样都要重新cook几何体并传给Mantra，开销和内存占用较大
+  - `xformtimesamples`控制`op`:/下的**geometry节点**的变换模糊（Transform blur）的采样次数
+    - 默认为2（快门开始和结束各一个采样），通过插值物体的变换产生模糊
+    - 开销很低，但不能模糊形变
+    - 物体在一帧内快速改变运动方向时可调大
 - 其他
   - 保证随着相机的移动，能正确显示运动：**geometry节点**的`render`选项的`coving`处设置为`disable coving`
 

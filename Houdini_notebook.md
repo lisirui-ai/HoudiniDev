@@ -6676,7 +6676,7 @@ importpoint/primitive/vertex/**detailattribute节点**
 
 - `secondaryfire`选项（第三发射组件）
   - 勾选 `enable second fire` 启用；用于为爆炸拖尾等效果添加额外的自发光，常与 **pyrotrailsource节点** 产生的拖尾体积配合使用
-  - 与 `fire` 选项在功能和参数上完全一致，唯一区别是**不支持 masking**
+  - 与 `fire` 选项在功能和参数上完全一致，唯一区别是不支持 masking
   - `intensityscale`控制第二火焰的亮度；将参数旁菜单设为 `use ramp` 后可通过 `fireintensityramp` 重新映射亮度
   - `sourcerange`设置强度场值映射到 ramp 横轴的最小/最大范围；提高最小值可缩小自发光区域
   - `colormode`设置颜色计算方式
@@ -6722,7 +6722,7 @@ importpoint/primitive/vertex/**detailattribute节点**
     - `blur iterations`：模糊操作重复次数，值越大越柔和
     - `downsample`：在计算散射场前对 `source volume` 降采样，可提速，代价是损失部分细节
   - `masking`：基于 `mask volume` 的阈值范围遮罩散射发光区域，用于保留爆炸的细节纹理
-    - 此处范围指的是 **`mask volume` 属性值的范围**，而非空间范围；与体素在空间中的位置无关，决定的是「某体素的 `mask volume` 属性值落在此范围内时如何调整其散射发光强度」
+    - 此处范围指的是 `mask volume` 属性值的范围，而非空间范围；与体素在空间中的位置无关，决定的是「某体素的 `mask volume` 属性值落在此范围内时如何调整其散射发光强度」
     - 有效遮罩范围 = `[mask center - mask width × 0.5, mask center + mask width × 0.5]`，范围内 `mask volume` 值从最小到最大对应发光乘数从 `1` 到 `0`，即 mask 值越大的区域散射发光越弱
     - `mask center`：控制遮罩属性值范围的中心值；值越小，更多区域被遮罩、爆炸整体发光减弱；值越大，内部发光透过烟雾裂缝显现，爆炸更具内发光感
     - `mask width`：控制遮罩属性值范围的宽度；与 `mask center` 共同决定有效遮罩区间

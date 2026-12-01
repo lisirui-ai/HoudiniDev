@@ -6563,7 +6563,30 @@ importpoint/primitive/vertex/**detailattribute节点**
 
 **vdbsmooth节点**
 
-- 属性插值/模糊，平滑属性，类似`attribute` **blur节点**
+- 作用：平滑 VDB 体积中的体素值（对每个体素，取周围体素的平均值/中值来重设该体素），类似对体积做模糊，类似**attribute blur节点**
+  - 仅适用于非 SDF 的体积（如 `density` 等 Fog VDB）；若要平滑 SDF，应使用 **vdbsmoothsdf节点**
+- 节点结构
+  - 输入端（2 个）
+    - 第 1 个输入端：包含要平滑的`vdb`的几何
+    - 第 2 个输入端（可选）：作为`Alpha Mask`的`vdb`，体素值应在 0 到 1 之间
+  - 输出端（1 个）：输出平滑后的`vdb`
+- 核心参数
+  - `Group`：指定要平滑的 VDB 图元名称，留空则处理全部
+  - `Alpha Mask`：勾选后启用第二输入端的 VDB 作为遮罩，并在右侧填写遮罩 VDB 名称；遮罩值决定各体素的平滑强度
+  - `Operation`：平滑所用的算法
+    - `Mean Value`：取周围立方体范围内所有体素（含自身）的平均值（总和/数量）作为新值，范围内每个体素权重相同（默认）
+    - `Gaussian`：高斯模糊
+    - `Median Value`：取周围体素的中值，极端值不会参与结果，适合去除噪点尖刺
+    - 如何选择
+      - 想要自然柔和的过渡（如让烟雾密度更柔和）：选 `Gaussian`
+      - 想要快速简单的模糊：选 `Mean Value`；将半径乘 `0.33` 并迭代 4 次可逼近高斯效果
+      - 体积中有零星噪点、孤立的异常体素：选 `Median Value`，异常值不会被扩散到周围
+  - `Use World Space Radius Units`：勾选后半径以世界空间单位计量，此时 `Filter Voxel Radius` 切换为 `Filter Radius`
+  - `Filter Voxel Radius`：参与平滑的体素范围，默认 1；以体素数而非距离为单位，范围是一个立方体，增大半径会使计算量呈指数增长
+  - `Iterations`：平滑操作重复的次数，默认 4
+  - `Invert Alpha Mask`：反转遮罩，使 0~1 映射为 1~0（需启用 `Alpha Mask`）
+  - `Min Mask Cutoff`：低于该值的遮罩值按 0 处理，默认 0（需启用 `Alpha Mask`）
+  - `Max Mask Cutoff`：高于该值的遮罩值按 1 处理，默认 1（需启用 `Alpha Mask`）
 
 **vdbresample节点**
 

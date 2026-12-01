@@ -1852,7 +1852,30 @@ k帧
 
 **attributeblur节点**
 
-- 属性插值节点，平滑属性
+- 属性模糊（松弛）节点，对网格或点云上的浮点属性（位置`P`、颜色`Cd`、纹理坐标`uv`等）做模糊平滑；模糊`P`时，若点位于曲面上则等效于平滑几何体
+- 输入端：第一个输入端接入需要模糊的几何体；第二个输入端（可选）接入某一帧的静态几何体（rest geometry），用于构建OpenCL计算拉普拉斯平滑所需的临时数据，处理随时间变化的网格时可提升性能
+- 输出端：输出属性被模糊后的几何体
+- `Group`：指定参与平滑的点子集，留空则作用于全部点
+- `Attributes`：要模糊的属性名，可同时填写多个；默认 `P`，留空时节点不起作用
+- `Method`：选择模糊模型，不同模型对属性的影响不同；默认 `Uniform`
+  - `Uniform`：不考虑点之间的距离，均匀地模糊属性
+  - `Edge Length`：考虑点间距远近不同，保持点之间的相对距离，输入点分布不均匀时尤其有用
+- `Blurring Iterations`：模糊迭代次数，数值越大模糊越强；默认 `1`
+- `Mode`：选择每次迭代的模糊强度（步长）的指定方式；默认 `Laplacian`
+  - `Laplacian`：每次迭代使用相同步长，由 `Step Size` 指定
+  - `Volume Preserving`：根据 `Cutoff Frequency` 指定的噪波频率来自动选择各次迭代的步长，可保持体积
+  - `Custom`：手动指定奇数次与偶数次迭代的步长
+- `Step Size`：`Mode` 为 `Laplacian` 时每次迭代的步长；默认 `0.5`
+  - 切换为 `Volume Preserving` 时出现 `Cutoff Frequency`：要去除的噪波频率，数值越大越能保持几何体原始形状
+  - 切换为 `Custom` 时出现 `Odd Step Size`（奇数次迭代步长，第一次迭代使用）与 `Even Step Size`（偶数次迭代步长，第二次迭代使用）
+- `Weight Attribute`：可选的点属性，作为每个点位移量的乘数，权重越大模糊越强；留空则不使用
+- `Alpha Attribute`：勾选左侧复选框后启用，进行遮罩感知的模糊；该属性值为0的点不影响邻点，为1的点对邻点施加完整的模糊效果
+- `Pin Border Points`：固定多边形曲面上所有未共享边（开放边界）上的点，使其不被模糊，可避免模糊`P`时曲面上的孔洞被扩大；默认勾选
+- `Influence Type`：决定点如何“看到”邻点的属性；默认 `Connectivity`
+  - `Connectivity`：按网格连接关系确定邻点，每个点把自身属性值与邻点属性值混合实现模糊
+  - `Proximity`：按距离确定邻点，出现 `Proximity Radius`（点之间相互影响的最大距离）与 `Max Neighbors`（每个点允许的最大邻点数，过大会降低性能）
+- `Enable Blending`：勾选后，将模糊结果与原始输入按相加方式混合；默认不勾选
+  - 勾选后出现 `Original Blend Amount`（原始属性值乘以该值后参与相加）与 `Blurred Blend Amount`（模糊后属性值乘以该值后参与相加）
 
 **smooth节点**
 

@@ -5163,12 +5163,18 @@ k帧
     - 勾选：创建当帧解算器就会处理该对象，对象在创建帧已经受力、碰撞并产生运动
     - 不勾选：创建当帧只生成对象，不解算，从下一个时间步才开始演化，创建帧保持初始状态
   - `Initial Object Type`：决定刚体的初始类型，也是`active`、`animated`、`deforming`属性的默认值
-    - `Create Active Objects`：主动刚体，受力和碰撞影响
-    - `Create Static Objects`：静态刚体，不动，只参与碰撞
-    - `Create Animated Static Objects`：静态刚体，每个时间步按 SOP 几何更新变换，用于带动画的碰撞体，不需要每步重建碰撞形状
-    - `Create Deforming Static Objects`：静态刚体，每个时间步按 SOP 几何重建碰撞形状，用于会变形的碰撞体
-    - `Create Deforming Active Objects`：主动刚体，且每个时间步重建碰撞形状
+    - `Create Active Objects`：主动刚体，受力和碰撞影响；对应点属性 `active`=1、`animated`=0、`deforming`=0
+    - `Create Static Objects`：静态刚体，不动，只参与碰撞；对应 `active`=0、`animated`=0、`deforming`=0
+    - `Create Animated Static Objects`：静态刚体，每个时间步按 SOP 几何更新变换，用于带动画的碰撞体，不需要每步重建碰撞形状；对应 `active`=0、`animated`=1、`deforming`=0
+    - `Create Deforming Static Objects`：静态刚体，每个时间步按 SOP 几何重建碰撞形状，用于会变形的碰撞体；对应 `active`=0、`animated`=0、`deforming`=1
+    - `Create Deforming Active Objects`：主动刚体，且每个时间步重建碰撞形状；对应 `active`=1、`animated`=0、`deforming`=1
+    - 以上取值正是`Overwrite Attributes from SOP`默认列表里的三项
     - 带动画的碰撞体不需要变形时用`Create Animated Static Objects`，比`Create Deforming Static Objects`解算量更小
+  - `Overwrite Attributes from SOP`：勾选后，每个时间步从 SOP 几何重新读取右侧文本框中列出的点属性，覆盖模拟中已有的值；默认不勾选，这些属性只在对象创建时读取一次，之后由求解器维护
+    - 右侧文本框：要覆盖的属性名，用空格分隔，默认为`active animated deforming`；不限于这三个，可以填写 SOP 点上的其他属性名
+      - `active`：对象是否为主动刚体，即是否对其他物体的作用做出反应
+      - `animated`：对象的变换是否在每个时间步从 SOP 几何更新，仅在`active`为 0 时生效
+      - `deforming`：对象的碰撞形状是否在每个时间步从 SOP 几何重建
   - `Geometry Representation`：碰撞形状的表示方式，可选`Convex Hull`（默认）、`Concave`、`Box`、`Capsule`、`Cylinder`、`Compound`、`Sphere`、`Plane`
     - `Concave`：能更准确地贴合凹形几何，提高解算精度，但耗时更多
   - `Show Guide Geometry`：勾选后显示刚体的碰撞形状轮廓，方便检查碰撞形状是否合适

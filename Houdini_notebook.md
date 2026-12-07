@@ -4169,6 +4169,19 @@ k帧
     - `Add Impact Analysis`：添加冲击分析
     - `Force Impact Object`：只为与指定的 DOP 对象发生的碰撞生成冲击点
     - `Fetch Impacts`：创建一个 object merge 节点，把冲击点导入进来
+      - 导入的冲击点上有 **rbdbulletsolver节点** 输出端的几何里没有的属性：求解器输出的几何只有点属性`P`、`v`、`w`和图元属性`name`，而冲击点上有下列点属性
+        - `impulse`（`float`）：冲量，即这次碰撞的冲击强度
+        - `avgimpulse`（`float`）：平均冲量
+        - `avgposition`（`vector`）：平均位置
+        - `impacttime`（`float`）：冲击发生的时间
+        - `betweentime`（`float`）：与上一个冲击点之间的时间间隔
+        - `distance`（`float`）：与其他冲击点的距离
+        - `impactobject`（`int`）：发生冲击的对象编号
+        - `parentobject`（`int`）：被撞对象的编号
+        - `impactprimnum`（`int`）：发生冲击的图元编号
+        - `parentprimnum`（`int`）：被撞图元的编号
+        - `resettotal`（`int`）：累计量重置标记
+        - `N`（`vector`）：法线（冲击方向）、`v`（`vector`）：速度、`P`（`vector`）：冲击位置
   - `Attributes`
     - `Age Attribute`：年龄属性，给刚体添加点属性`age`，记录刚体加入模拟后经过的时间；约束图元上也会添加`age`属性，可用来驱动自定义力、一段时间后删除物体等
     - `Add Active Age Attribute`：添加激活年龄属性，给刚体添加点属性`active_age`，只在刚体处于激活状态（`active`为 1）时累加时间，未激活时清零，即刚体被激活后经过的时间

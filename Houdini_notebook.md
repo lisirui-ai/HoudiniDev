@@ -5170,7 +5170,7 @@ k帧
     - `Create Deforming Active Objects`：主动刚体，且每个时间步重建碰撞形状；对应 `active`=1、`animated`=0、`deforming`=1
     - 以上取值正是`Overwrite Attributes from SOP`默认列表里的三项
     - 带动画的碰撞体不需要变形时用`Create Animated Static Objects`，比`Create Deforming Static Objects`解算量更小
-  - `Overwrite Attributes from SOP`：勾选后，每个时间步从 SOP 几何重新读取右侧文本框中列出的点属性，覆盖模拟中已有的值；默认不勾选，这些属性只在对象创建时读取一次，之后由求解器维护
+  - `Overwrite Attributes from SOP`：勾选后，每个时间步从 SOP 几何重新读取右侧文本框中列出的点属性，并把 SOP 中的变化同步到模拟里；默认不勾选，这些属性只在对象创建时读取一次，之后由求解器维护
     - 右侧文本框：要覆盖的属性名，用空格分隔，默认为`active animated deforming`；不限于这三个，可以填写 SOP 点上的其他属性名
       - `active`：对象是否为主动刚体，即是否对其他物体的作用做出反应
       - `animated`：对象的变换是否在每个时间步从 SOP 几何更新，仅在`active`为 0 时生效

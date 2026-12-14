@@ -2440,7 +2440,8 @@ k帧
     - `Custom`：使用自定义切割体
   - `Fracture Namespace`：为每个碎块的名称添加命名空间前缀，用于避免碎块重名或隔离一组约束（勾选后才可编辑，默认值`fracture`）
   - `Fracture per Piece`：逐个遍历输入几何体中的每个碎块并单独切割
-    - 若找不到碎块属性，则基于连通性切割
+    - 若找不到`Piece Attribute`指定的属性，则基于连通性切割
+  - `Piece Attribute`：定义每个碎块的图元属性，用于划分碎块
   - `Piece Prefix`用于设置`@name`属性分级间的字符
     - 用于区分其他**rbdmaterialfracture节点**生成的`@name`属性
     - 设为`-`生成`piece0-0-0`、`piece0-0-1`，设为`_`则生成`piece0_0_0`、`piece0_0_1`
@@ -2502,7 +2503,7 @@ k帧
   - `Chipping Ratio`（即`chippingratio`）控制可以生成碎屑的碎块个数
     - 越大，越多的碎块可以生成碎屑
   - `Seed`：碎屑的随机种子
-  - `Randomness`：按碎块逐个切割（`Fracture per Piece`）时，对每个碎块的`Chipping Ratio`做随机化的幅度（截图中灰显，因为未开启`Fracture per Piece`）
+  - `Randomness`：按碎块逐个切割（`Fracture per Piece`）时，对每个碎块的`Chipping Ratio`做随机化的幅度（灰显是因为未开启`Fracture per Piece`）
   - `Corner Ratio`（即`cornorratio`）控制每个碎块生成的碎屑个数
     - 越大，碎块角落生成的碎屑越多，生成碎屑的角落越多
   - `Corner Depth`（即`cornordepth`）控制碎屑的大小

@@ -2512,8 +2512,10 @@ k帧
   - 大规模场景，使用激活点云实例的方式生成碎屑
 
 - `Detail`标签页：细节
-  - `Detail Size`（即`detailsize`）控制碎块内部面凹凸纹理的程度，也是边缘和内部细节所添加多边形的大小
-    - 越小越凹凸，越大越平整
+  - `Detail Size`（即`detailsize`）控制边缘和内部细节所添加多边形的边长
+    - 越小，多边形越密，能表现的凹凸越细腻，但面数更多、计算更慢
+    - 越大，多边形越稀，凹凸被抹平，表面更平整
+    - 不决定凹凸的高度，凹凸高度由`Noise Height`和`Noise Amplitude`控制
   - `Edge Detail`（即`edgedetail`）勾选为切割刀面添加噪波（使用布尔获得边缘细节）
     - `Noise Height`：位移量的缩放
     - `Noise Element Size`：噪波图案的大小，越大细节越大
